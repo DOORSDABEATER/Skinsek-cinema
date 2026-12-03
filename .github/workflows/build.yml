@@ -14,6 +14,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Extract source
+        run: unzip -q DeSCinematicEngine-slice4-SKIN-FIX.zip -d .
+
       - name: Setup Java 25
         uses: actions/setup-java@v4
         with:
@@ -28,13 +31,16 @@ jobs:
       - name: Install validation dependency
         run: pip install pyyaml
 
-      - name: Run core tests and production validation
+      - name: Run core tests
+        working-directory: DeSCinematicEngine
         run: sh tools/run_core_tests.sh
 
       - name: Build plugin
+        working-directory: DeSCinematicEngine
         run: gradle clean build --no-daemon
 
-      - name: Package resource pack additions
+      - name: Package resource pack
+        working-directory: DeSCinematicEngine
         run: |
           cd resourcepack
           zip -X -r ../DeS-Cinematic-Pack-Additions.zip .
@@ -43,13 +49,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DeSCinematicEngine-JAR
-          path: build/libs/DeSCinematicEngine-*.jar
+          path: DeSCinematicEngine/build/libs/DeSCinematicEngine-*.jar
           if-no-files-found: error
 
       - name: Upload resource pack
         uses: actions/upload-artifact@v4
         with:
           name: DeS-Cinematic-Pack-Additions
-          path: DeS-Cinematic-Pack-Additions.zip
+          path: DeSCinematicEngine/DeS-Cinematic-Pack-Additions.zip
           if-no-files-found: error
           
