@@ -14,8 +14,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract source
-        run: unzip -q DeSCinematicEngine-slice4-SKIN-FIX.zip -d .
+      - name: Extract patched source
+        run: unzip -q -o DeSCinematicEngine-slice4-SKIN-FIX-COMPILE-FIX.zip -d .
 
       - name: Setup Java 25
         uses: actions/setup-java@v4
@@ -58,4 +58,3 @@ jobs:
           name: DeS-Cinematic-Pack-Additions
           path: DeSCinematicEngine/DeS-Cinematic-Pack-Additions.zip
           if-no-files-found: error
-          
