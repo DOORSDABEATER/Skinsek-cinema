@@ -1,0 +1,55 @@
+
+name: Build DeSCinematicEngine
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Install validation dependency
+        run: pip install pyyaml
+
+      - name: Run core tests and production validation
+        run: sh tools/run_core_tests.sh
+
+      - name: Build plugin
+        run: gradle clean build --no-daemon
+
+      - name: Package resource pack additions
+        run: |
+          cd resourcepack
+          zip -X -r ../DeS-Cinematic-Pack-Additions.zip .
+
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeSCinematicEngine-JAR
+          path: build/libs/DeSCinematicEngine-*.jar
+          if-no-files-found: error
+
+      - name: Upload resource pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeS-Cinematic-Pack-Additions
+          path: DeS-Cinematic-Pack-Additions.zip
+          if-no-files-found: error
+          
